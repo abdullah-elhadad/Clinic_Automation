@@ -1,0 +1,252 @@
+{
+  "name": "clinic_services_sync",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://YOUR_BACKEND_DOMAIN/api/public/services",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -352,
+        -48
+      ],
+      "id": "45ce22ef-bf9a-432a-936f-6e9735f2ddd9",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -144,
+        -48
+      ],
+      "id": "54cf025e-b611-487c-9c5c-129169cd4dc0",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f444d9b8-f093-4860-a801-15cc9c3c9a38",
+              "name": "id",
+              "value": "={{ $('HTTP Request').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "6a597250-895d-4811-be07-0dab3f766d16",
+              "name": "name",
+              "value": "={{ $('HTTP Request').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "cdb59006-562b-4104-880d-12379b9b2ea6",
+              "name": "price",
+              "value": "={{ $('HTTP Request').item.json.price }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        96,
+        32
+      ],
+      "id": "987c438e-e9a0-4efc-8805-c4a6d7670d4c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_CLINIC_SERVICES_DATA_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "clinic_services"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "service_no",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "service_no": "={{ $json.id }}",
+            "service_name": "={{ $json.name }}",
+            "price": "={{ $json.price }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "service_no",
+              "displayName": "service_no",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "service_name",
+              "displayName": "service_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        32
+      ],
+      "id": "d4e6b46e-f9f4-4cf9-a965-9ca71c1c0d91",
+      "name": "Upsert row(s)"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        80,
+        -128
+      ],
+      "id": "a0d066f1-9ec6-434b-af97-27ee9758bc35",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "content": "## تحديث بيانات الخدمات",
+        "height": 384,
+        "width": 1184
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -608,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "967de400-672c-40a7-b636-be495c5d5ced",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -528,
+        -48
+      ],
+      "id": "67f003ec-fce7-48a3-bca7-84793b849a9a",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Upsert row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert row(s)": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": []
+}

@@ -1,0 +1,24 @@
+{
+  "source_archive": "clinic.zip",
+  "generated_utc": "2026-12-06T08:40:44Z",
+  "workflows": [
+    {
+      "file": "appointment_reminders.json",
+      "workflow_name": "clinic_appointment_reminders",
+      "node_count": 5,
+      "connection_groups": 3
+    },
+    {
+      "file": "clinic_telegram_assistant.json",
+      "workflow_name": "clinic_telegram_assistant",
+      "node_count": 19,
+      "connection_groups": 14
+    },
+    {
+      "file": "services_sync.json",
+      "workflow_name": "clinic_services_sync",
+      "node_count": 7,
+      "connection_groups": 5
+    }
+  ]
+}
